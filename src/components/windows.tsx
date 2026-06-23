@@ -46,7 +46,7 @@ export function AboutWindow() {
 }
 
 /* ---------------- Experience → Mail ---------------- */
-export function ExperienceWindow({ openCV }: { openCV: () => void }) {
+export function ExperienceWindow({ openCV, mobile }: { openCV: () => void; mobile?: boolean }) {
   const [sel, setSel] = useState<number | null>(null);
   const [read, setRead] = useState<boolean[]>(() => projects.map(() => false));
   const [compose, setCompose] = useState(false);
@@ -59,7 +59,7 @@ export function ExperienceWindow({ openCV }: { openCV: () => void }) {
   }
 
   return (
-    <div className="app mail-app">
+    <div className={`app mail-app${sel !== null ? ' show-detail' : ''}`}>
       <div className="app-toolbar">
         <span className="tb-title">Experience</span>
         <button className="tb-icon" title="Compose" onClick={() => setCompose(true)}>
@@ -94,6 +94,7 @@ export function ExperienceWindow({ openCV }: { openCV: () => void }) {
         <div className="app-content mail-read">
           {p ? (
             <>
+              <button className="ios-back" onClick={() => setSel(null)}>‹ Inbox</button>
               <div className="mail-read-head">
                 <img src={p.logo} alt={p.company} />
                 <h3>{p.area}</h3>
@@ -157,11 +158,11 @@ export function ExperienceWindow({ openCV }: { openCV: () => void }) {
 }
 
 /* ---------------- Skills → Notes ---------------- */
-export function SkillsWindow() {
-  const [sel, setSel] = useState(0);
-  const s = skills[sel];
+export function SkillsWindow({ mobile }: { mobile?: boolean }) {
+  const [sel, setSel] = useState<number | null>(mobile ? null : 0);
+  const s = sel !== null ? skills[sel] : null;
   return (
-    <div className="app notes-app">
+    <div className={`app notes-app${sel !== null ? ' show-detail' : ''}`}>
       <div className="app-toolbar">
         <span className="tb-title">Skills</span>
         <span className="tb-spacer" />
@@ -181,8 +182,18 @@ export function SkillsWindow() {
           ))}
         </div>
         <div className="app-content note-view">
-          <h2 className="note-heading">{skillIcons[sel]} {s.name}</h2>
-          <p className="note-body">{s.description}</p>
+          {s && (
+            <>
+              <button className="ios-back ios-back-icon" onClick={() => setSel(null)} aria-label="Back">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                  strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <h2 className="note-heading">{skillIcons[sel as number]} {s.name}</h2>
+              <p className="note-body">{s.description}</p>
+            </>
+          )}
         </div>
       </div>
     </div>

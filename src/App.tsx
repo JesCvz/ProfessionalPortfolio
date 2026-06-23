@@ -2,9 +2,22 @@ import { useEffect, useState, useRef, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Window, Origin } from './components/Window';
 import { Background } from './components/Background';
+import { MobileShell } from './components/MobileShell';
 import {
   AboutWindow, SkillsWindow, TechWindow, ExperienceWindow, CVWindow,
 } from './components/windows';
+
+function useIsMobile(breakpoint = 768) {
+  const [mobile, setMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth <= breakpoint : false
+  );
+  useEffect(() => {
+    const onResize = () => setMobile(window.innerWidth <= breakpoint);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [breakpoint]);
+  return mobile;
+}
 
 type AppId = 'about' | 'skills' | 'tech' | 'experience' | 'cv';
 
@@ -34,6 +47,7 @@ function centerOf(el: HTMLElement | null): Origin | null {
 
 export function App() {
   const dockRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const isMobile = useIsMobile();
 
   const [wins, setWins] = useState<Record<AppId, WinState>>(() => {
     const init = {} as Record<AppId, WinState>;
@@ -130,6 +144,10 @@ export function App() {
     experience: <ExperienceWindow openCV={() => open('cv')} />,
     cv: <CVWindow />,
   };
+
+  if (isMobile) {
+    return <MobileShell apps={APPS} theme={theme} onToggleTheme={toggleTheme} />;
+  }
 
   return (
     <div className="desktop">
